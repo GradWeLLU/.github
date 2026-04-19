@@ -142,14 +142,6 @@ The nutrition generation flow follows the same orchestration pattern, with servi
 └── AI_service
 ```
 
-Notes:
-
-- the full project also includes a Flutter frontend application
-- `user-management-service` contains the identity, profile, and user-domain backend.
-- `wellu-workout-and-nutrition-service` contains the orchestration and persistence logic for generated plans.
-- `WellU-AI-Service` contains the active FastAPI-based AI generation service.
-- `AI_service` appears to contain earlier AI experiments and posture / planner prototypes rather than the primary integrated microservice flow.
-
 ## Running Locally
 
 ### Prerequisites
@@ -209,9 +201,14 @@ This repository snapshot currently reflects the implemented backend core. Some b
 - nutrition generation orchestration
 - AI-backed plan generation
 
-## Author
+## Authors
 
-Graduation project backend designed and implemented independently as a portfolio-ready microservices system.
+- Abdelrahman Tawfik
+- Maryam Ayman
+- Omar Khaled
+- Rola Khaled
+- Youssef Kawouk
+
 
 
 <!--
