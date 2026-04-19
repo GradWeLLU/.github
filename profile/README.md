@@ -1,4 +1,4 @@
-# WellU Fitness Platform
+# WellU Wellness Platform
 
 WellU is a full-stack graduation project for a fitness and wellness platform. The system combines a Flutter frontend with a microservices-based backend responsible for authentication, user profile management, personalized workout and nutrition generation, and AI-powered plan inference.
 
