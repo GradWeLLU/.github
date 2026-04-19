@@ -181,7 +181,7 @@ Runs on `http://127.0.0.1:8000`
 
 ## Engineering Focus
 
-This project was built as an individual graduation project with an emphasis on backend system design rather than a monolithic CRUD implementation. The main engineering goals were:
+This project was built as a graduation project with an emphasis on backend system design rather than a monolithic CRUD implementation. The main engineering goals were:
 
 - building an end-to-end platform with a Flutter frontend and service-oriented backend
 - designing clean service boundaries
@@ -191,15 +191,6 @@ This project was built as an individual graduation project with an emphasis on b
 - exposing machine-oriented APIs suitable for service-to-service consumption
 - keeping the system deployable in local containerized environments
 
-## Current Scope
-
-This repository snapshot currently reflects the implemented backend core. Some broader platform concepts may exist outside this workspace or as future extensions, but the services verifiably present here are:
-
-- Flutter frontend application
-- user management
-- workout generation orchestration
-- nutrition generation orchestration
-- AI-backed plan generation
 
 ## Authors
 
