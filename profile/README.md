@@ -1,8 +1,8 @@
 # WellU Wellness Platform
 
-WellU is a full-stack graduation project for a fitness and wellness platform. The system combines a Flutter frontend with a microservices-based backend responsible for authentication, user profile management, personalized workout and nutrition generation, and AI-powered plan inference.
+WellU is a full-stack graduation project for a fitness and wellness platform. The system combines a Flutter frontend with a microservices-based backend responsible for authentication, user profile management, personalized workout and nutrition generation, educational content delivery, community features, and AI-powered plan inference.
 
-The backend is structured around clear service boundaries: a Spring Boot user domain service, a Spring Boot workout and nutrition orchestration service, and a Python FastAPI AI service that integrates with external LLM APIs. The Flutter client acts as the user-facing application layer, consuming the backend APIs and presenting the generated plans, profile data, and progress-related features.
+The backend is structured around clear service boundaries: a Spring Boot user domain service, a Spring Boot workout and nutrition orchestration service, a Spring Boot education service, a Spring Boot community service, and a Python FastAPI AI service that integrates with external LLM APIs. The Flutter client acts as the user-facing application layer, consuming the backend APIs and presenting the generated plans, profile data, educational content, community features, and progress-related features.
 
 ## Architecture
 
@@ -11,17 +11,28 @@ flowchart LR
     Client["Flutter Frontend"]
     UserSvc["User Management Service<br/>Spring Boot"]
     WorkoutSvc["Workout & Nutrition Service<br/>Spring Boot"]
+    EducationSvc["Education Service<br/>Spring Boot"]
+    CommunitySvc["Community Service<br/>Spring Boot"]
     AISvc["AI Service<br/>FastAPI + LangChain"]
     UserDB["PostgreSQL<br/>user_management"]
     WorkoutDB["PostgreSQL<br/>workout_nutrition"]
+    EducationDB["PostgreSQL<br/>education"]
+    CommunityDB["PostgreSQL<br/>wellu_community"]
+    CommunityGraph["Neo4j<br/>community graph"]
     LLM["External LLM API"]
 
     Client --> UserSvc
     Client --> WorkoutSvc
+    Client --> EducationSvc
+    Client --> CommunitySvc
     UserSvc --> UserDB
     WorkoutSvc --> WorkoutDB
+    EducationSvc --> EducationDB
+    CommunitySvc --> CommunityDB
+    CommunitySvc --> CommunityGraph
     WorkoutSvc --> UserSvc
     WorkoutSvc --> AISvc
+    EducationSvc --> AISvc
     AISvc --> LLM
 ```
 
@@ -29,7 +40,7 @@ flowchart LR
 
 ### Frontend Application
 - Built with Flutter as the client-facing application layer.
-- Consumes backend REST APIs for authentication, profile management, workout generation, and nutrition generation.
+- Consumes backend REST APIs for authentication, profile management, workout generation, nutrition generation, educational content, and community interactions.
 - Acts as the entry point for users interacting with the platform across the mobile UI.
 - Delegates business logic, persistence, and AI orchestration to backend services rather than embedding domain logic in the client.
 
@@ -44,11 +55,23 @@ flowchart LR
 - Receives authenticated generation requests from the client.
 - Calls the user service to retrieve generation inputs derived from the authenticated user profile.
 - Calls the AI service synchronously over HTTP to generate workout or nutrition plans.
-- Persists generated workout plans in PostgreSQL and returns structured results to the caller.
+- Persists generated workout and nutrition plans in PostgreSQL and returns structured results to the caller.
 
-### 3. AI Service
+### 3. Education Service
+- Owns quiz and question management features for wellness education flows.
+- Supports quiz creation, CSV-based question import, quiz attempts, and daily fact retrieval.
+- Calls the AI service to generate daily fact content.
+- Persists quizzes, questions, quiz attempts, and daily facts in PostgreSQL.
+
+### 4. Community Service
+- Owns social and community-facing interactions.
+- Supports post creation and deletion as well as follow and unfollow relationships.
+- Stores post data in PostgreSQL.
+- Stores follow graph relationships in Neo4j for follower and following queries.
+
+### 5. AI Service
 - Implemented with FastAPI and LangChain.
-- Provides `/generate-workout` and `/generate-nutrition` endpoints.
+- Provides `/generate-workout`, `/generate-nutrition`, and `/generate-daily-fact` endpoints.
 - Uses external LLM APIs only; no local LLM inference is part of the active generation flow.
 - Applies prompt templates and structured output parsing using Pydantic schemas to keep AI responses machine-readable and compatible with downstream services.
 
@@ -59,6 +82,7 @@ flowchart LR
 - Spring Boot 3 + Java 21 for core backend services.
 - FastAPI for AI-facing inference APIs.
 - PostgreSQL with Flyway migrations for schema management.
+- Neo4j for community graph relationships.
 - JWT authentication with stateless request processing.
 - OpenFeign-based synchronous inter-service communication.
 - Dockerized service packaging and per-service Docker Compose setups.
@@ -92,6 +116,18 @@ The current implementation follows service-level data ownership:
   - Meals
   - Food items
 
+- `education` database
+  - Quizzes
+  - Questions
+  - Quiz attempts
+  - Daily facts
+
+- `wellu_community` database
+  - Posts
+
+- `community` graph database
+  - Follow relationships
+
 This separation reduces direct coupling between domains and makes it possible to evolve each service independently.
 
 ## Request Flow
@@ -106,6 +142,8 @@ Example: workout generation
 6. The workout service maps the response into domain entities, stores the generated workout plan, and returns the result to the client.
 
 The nutrition generation flow follows the same orchestration pattern, with service-specific DTOs and prompts.
+
+The education service follows a similar pattern for AI-assisted daily facts, while the community service manages its own persistence and graph relationships without routing through the AI service.
 
 ## Frontend Role
 
@@ -125,6 +163,7 @@ The nutrition generation flow follows the same orchestration pattern, with servi
 - OpenFeign
 - Flyway
 - PostgreSQL
+- Neo4j
 - Docker / Docker Compose
 - Python
 - FastAPI
@@ -135,11 +174,13 @@ The nutrition generation flow follows the same orchestration pattern, with servi
 
 ```text
 .
-├── frontend (Flutter application)
-├── user-management-service
-├── wellu-workout-and-nutrition-service
-├── WellU-AI-Service
-└── AI_service
+|-- frontend (Flutter application)
+|-- user-management-service
+|-- wellu-workout-and-nutrition-service
+|-- wellu-education-service
+|-- wellu-community-service
+|-- WellU-AI-Service
+`-- AI_service
 ```
 
 ## Running Locally
@@ -149,6 +190,7 @@ The nutrition generation flow follows the same orchestration pattern, with servi
 - Maven
 - Python 3.12+
 - PostgreSQL via Docker
+- Neo4j via Docker
 - Docker and Docker Compose
 
 ### Start the user management service
@@ -169,6 +211,24 @@ docker compose up --build
 
 Runs on `http://localhost:8082`
 
+### Start the education service
+
+```powershell
+cd wellu-education-service
+docker compose up --build
+```
+
+Runs on `http://localhost:8083`
+
+### Start the community service
+
+```powershell
+cd wellu-community-service
+docker compose up --build
+```
+
+Runs on `http://localhost:8084`
+
 ### Start the AI service
 
 ```powershell
@@ -188,6 +248,7 @@ This project was built as a graduation project with an emphasis on backend syste
 - separating transactional business logic from AI inference logic
 - implementing JWT-based stateless authentication
 - modeling domain data with migration-managed PostgreSQL schemas
+- supporting dedicated education and community domains through separate services
 - exposing machine-oriented APIs suitable for service-to-service consumption
 - keeping the system deployable in local containerized environments
 
@@ -206,9 +267,9 @@ This project was built as a graduation project with an emphasis on backend syste
 
 **Here are some ideas to get you started:**
 
-🙋‍♀️ A short introduction - what is your organization all about?
-🌈 Contribution guidelines - how can the community get involved?
-👩‍💻 Useful resources - where can the community find your docs? Is there anything else the community should know?
-🍿 Fun facts - what does your team eat for breakfast?
-🧙 Remember, you can do mighty things with the power of [Markdown](https://docs.github.com/github/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax)
+A short introduction - what is your organization all about?
+Contribution guidelines - how can the community get involved?
+Useful resources - where can the community find your docs? Is there anything else the community should know?
+Fun facts - what does your team eat for breakfast?
+Remember, you can do mighty things with the power of [Markdown](https://docs.github.com/github/writing-on-github/getting-started-with-writing-and-formatting-syntax)
 -->
